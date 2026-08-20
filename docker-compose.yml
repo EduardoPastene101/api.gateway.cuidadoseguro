@@ -1,3 +1,10 @@
+# DEPRECADO: este servicio ya no forma parte de la arquitectura.
+# El punto de entrada publico es AWS API Gateway (ver docs/aws-api-gateway.md).
+# El stack local vive en el repositorio del BFF (bff-cuidadoseguro), que levanta
+# el BFF junto a MS Auth, MS Pacientes y MS Datos Medicos sin este gateway.
+#
+# Se conserva solo para poder ejecutar el proyecto de forma aislada como
+# referencia historica.
 services:
   gateway:
     build: .
