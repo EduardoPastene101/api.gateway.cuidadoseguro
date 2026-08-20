@@ -1,6 +1,23 @@
-# API Gateway - Cuidado Seguro
+# API Gateway - Cuidado Seguro (DEPRECADO)
 
-## Descripción
+> **Este componente esta fuera del flujo de ejecucion.**
+>
+> Fue reemplazado por **AWS API Gateway** (servicio administrado). El sistema
+> ya no requiere ejecutar este proyecto: el BFF llama directamente a los
+> microservicios y el punto de entrada publico es AWS API Gateway.
+>
+> ```text
+> Frontend React -> AWS API Gateway -> BFF -> (Pacientes | Datos Medicos | Auth)
+> ```
+>
+> La configuracion de reemplazo esta en [`docs/aws-api-gateway.md`](docs/aws-api-gateway.md)
+> y la definicion importable en [`infra/aws-api-gateway.openapi.yaml`](infra/aws-api-gateway.openapi.yaml).
+>
+> El codigo se conserva solo como referencia historica; no debe recibir nuevas
+> rutas ni desplegarse. El workflow `ci-cd.yml` debe deshabilitarse manualmente
+> (requiere permisos de `workflow` que esta migracion no incluyo).
+
+## Descripción histórica
 
 El API Gateway de **Cuidado Seguro** corresponde al punto central de acceso hacia los microservicios del sistema.
 

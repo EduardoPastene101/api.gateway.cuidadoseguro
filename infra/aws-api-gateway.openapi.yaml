@@ -1,0 +1,70 @@
+openapi: 3.0.1
+info:
+  title: cuidado-seguro-api
+  description: >-
+    Punto de entrada publico de Cuidado Seguro. Reemplaza al API Gateway propio
+    basado en Spring Cloud Gateway. Integra exclusivamente con el BFF a traves de
+    un VPC Link hacia un ALB interno; nunca con los microservicios.
+  version: "1.0.0"
+
+# Importar con:
+#   aws apigatewayv2 import-api --body file://infra/aws-api-gateway.openapi.yaml
+# Reemplazar previamente los placeholders ${...}.
+
+x-amazon-apigateway-cors:
+  allowOrigins:
+    - ${FRONTEND_ORIGIN}          # p.ej. https://cuidadoseguro.example.com
+  allowMethods:
+    - GET
+    - POST
+    - PUT
+    - PATCH
+    - DELETE
+    - OPTIONS
+  allowHeaders:
+    - Authorization
+    - Content-Type
+  allowCredentials: true
+  maxAge: 3600
+
+paths:
+  # Unica ruta: todo el trafico se delega al BFF preservando metodo, path,
+  # query string, headers (incluido Authorization) y body.
+  /api/{proxy+}:
+    x-amazon-apigateway-any-method:
+      parameters:
+        - name: proxy
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        default:
+          description: Respuesta del BFF
+      x-amazon-apigateway-integration:
+        type: http_proxy
+        httpMethod: ANY
+        payloadFormatVersion: "1.0"
+        connectionType: VPC_LINK
+        connectionId: ${VPC_LINK_ID}
+        # El BFF expone sus endpoints bajo /bff/**; el prefijo publico /api se
+        # traduce aqui para no filtrar la estructura interna al frontend.
+        uri: http://${INTERNAL_ALB_LISTENER_ARN}/bff/{proxy}
+        requestParameters:
+          overwrite:path: /bff/$request.path.proxy
+        timeoutInMillis: 29000
+
+  # Health check publico del sistema: AWS API Gateway -> BFF -> MS Auth.
+  /api/health:
+    get:
+      responses:
+        default:
+          description: Estado del BFF y sus dependencias
+      x-amazon-apigateway-integration:
+        type: http_proxy
+        httpMethod: GET
+        payloadFormatVersion: "1.0"
+        connectionType: VPC_LINK
+        connectionId: ${VPC_LINK_ID}
+        uri: http://${INTERNAL_ALB_LISTENER_ARN}/bff/auth/health
+        timeoutInMillis: 29000
